@@ -1,7 +1,7 @@
 # 录音转写（LASR / 长音频 ASR）线上传输协议
 
 > 目标 App：vivo/BBK 录音机 `com.android.bbksoundrecorder`（版本 1.7.3.9）
-> 反编译 Java 源码根目录：`F:/Repositories/GitHub/luyinji-rev/decompiled/sources`
+> 反编译 Java 源码根目录：`decompiled/sources`
 > 本文档只覆盖 **录音转写（长音频文件转写，LASR）的应用层线上协议**，以及与它并列的**实时流式 ASR（WebSocket）**协议。认证/签名、端点目录、App 集成由其他 agent 负责，这里仅在需要时引用。
 
 ---

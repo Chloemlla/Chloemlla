@@ -1,7 +1,7 @@
 # 录音机「录音转写 / 转文本」API 逆向文档
 
 > **目标 App**：`com.android.bbksoundrecorder`（vivo/BBK 原生录音机）版本 `1.7.3.9`（versionCode `1070309`）
-> **逆向产物**：jadx 1.5.6 反编译 Java 源码，根目录 `F:/Repositories/GitHub/luyinji-rev/decompiled/sources`
+> **逆向产物**：jadx 1.5.6 反编译 Java 源码，根目录 `decompiled/sources`
 > **转写引擎**：`com.vivo.speechsdk` 的 **LASR**（Long-form ASR，大文件语音识别），SDK 版本 `5.2.5.66`
 > 标注约定：**CERTAIN** = 直接读自反编译代码；**INFERRED** = 依据调用链/命名推断（未抓包验证）。
 
@@ -239,8 +239,8 @@ builder.header("openid", openid); // key_openid
 
 | 用途 | appId | appKey | 引擎 | 鉴权 | 域名 |
 |---|---|---|---|---|---|
-| 主流（非折叠）转写/ASR | `8735273056` | `NIhyMZRWZUGdDnrW` | `fileasrrecorder` / `longasrlisten` | 新 `X-AI-GATEWAY` | `asr-v2.vivo.com.cn` |
-| 折叠屏分角色 | `96yw39m52niisyhg` | `xkkz9f7u4xg6z35eec3k3hn62qwf4uw3` | `fileasrrole` | 旧 `nonce_str`+`sign` | `aispeech.vivo.com.cn` |
+| 主流（非折叠）转写/ASR | `<APP_ID>` | `<APP_KEY>` | `fileasrrecorder` / `longasrlisten` | 新 `X-AI-GATEWAY` | `asr-v2.vivo.com.cn` |
+| 折叠屏分角色 | `<折叠屏 APP_ID>` | `<折叠屏 APP_KEY>` | `fileasrrole` | 旧 `nonce_str`+`sign` | `aispeech.vivo.com.cn` |
 
 来源：`j1/a.java`、`v0/t.java`、`l7/n0.java`、`RecognizeService.java`、`AppFeature.java`、`w6/b.java`。
 
@@ -269,7 +269,7 @@ builder.header("openid", openid); // key_openid
 - 触发事件：livedatabus `"detail_start_convert"`；结果事件 `"details_mark_covert_change"`。
 - **引擎模式** `key_engine_mode`：`1`=在线 LASR，`6`=离线本地 ASR。
 - **核心门槛键**：`offline_convert_switch_state_key`（离线转文本开关）、`offline_convert_is_used_key`。
-- 离线模型下载：`MLUpdateManager` 绑定 `vivo.intent.action.AI_MLUPDATE_SERVICE`，`algorithm=asr`，`appId=8735273056`。
+- 离线模型下载：`MLUpdateManager` 绑定 `vivo.intent.action.AI_MLUPDATE_SERVICE`，`algorithm=asr`，`appId=<APP_ID>`。
 
 ---
 

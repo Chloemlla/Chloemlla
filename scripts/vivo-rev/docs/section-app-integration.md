@@ -78,8 +78,8 @@ public void l5() {
 ### 2.5 engine Bundle 三种模式（CERTAIN，见 RecognizeService.java:491-523）
 | 分支 | `key_engine_mode` | `key_engine_type` | `key_appid` / `key_appkey` | `key_server_url` | 说明 |
 |---|---|---|---|---|---|
-| 折叠屏设备 `u.c0()` | 1 | `fileasrrole` | `96yw39m52niisyhg` / `xkkz9f7u4xg6z35eec3k3hn62qwf4uw3` | `https://aispeech.vivo.com.cn` | 支持分角色（sub-role），`key_new_authentication_enable=false` |
-| 在线 `else` | 1 | `fileasrrecorder` | `8735273056` / `NIhyMZRWZUGdDnrW` | 缺省（`key_url_did_remove=true`） | `key_new_authentication_enable=true`，`key_extend_params=scene=user`(用户)/`scene=smart`(智能) |
+| 折叠屏设备 `u.c0()` | 1 | `fileasrrole` | `<折叠屏 APP_ID>` / `<折叠屏 APP_KEY>` | `https://aispeech.vivo.com.cn` | 支持分角色（sub-role），`key_new_authentication_enable=false` |
+| 在线 `else` | 1 | `fileasrrecorder` | `<APP_ID>` / `<APP_KEY>` | 缺省（`key_url_did_remove=true`） | `key_new_authentication_enable=true`，`key_extend_params=scene=user`(用户)/`scene=smart`(智能) |
 | 离线 `zW` | 6 | — | — | — | 走 `db.b`（离线 RecordConvertManager） |
 
 > 注：`v0/t.java`（`RecordSmartManager`，智能录音自动转写路径）使用**同一套** `za.b.v().z(...)` + `FileConvertBean` + `za.b.v().n(...)`，区别是 `key_extend_params=scene=smart`。`j1/a.java`（`BackgroundConvertManager`）是后台转写管理。
@@ -173,7 +173,7 @@ iHttp.request(a("/lasr/upload", reqMultiBody, this.f13098d), new C0171b());
 
 ### 3.6 离线转写（CERTAIN，engine_mode=6）
 - `za.c.s()`：`fileConvertBean.isOffline() && !"pcm".equals(fileFormat)` 时走 `bb.a`（转码/编码）+ `db.b`（离线 `RecordConvertManager`，`engine_mode=6`，回调接口 `fb.e`），进度用「codec 阶段百分比」随机占比。
-- 离线 ASR 模型下载：`com/vivo/aiaudiokit/voicetotext/offline/ais/b.java`（`MLUpdateManager`）绑定 `vivo.intent.action.AI_MLUPDATE_SERVICE`（`ConfigConstants.ENGINE_NAME`），`MLUpdateRequest` 携带 `appId=8735273056`，`algorithm=asr`（`d.c("asr"); d.d("asr")`），下载成功写 `offline_convert_is_used_key=true`、`offline_convert_switch_state_key=true`。
+- 离线 ASR 模型下载：`com/vivo/aiaudiokit/voicetotext/offline/ais/b.java`（`MLUpdateManager`）绑定 `vivo.intent.action.AI_MLUPDATE_SERVICE`（`ConfigConstants.ENGINE_NAME`），`MLUpdateRequest` 携带 `appId=<APP_ID>`，`algorithm=asr`（`d.c("asr"); d.d("asr")`），下载成功写 `offline_convert_is_used_key=true`、`offline_convert_switch_state_key=true`。
 - 离线模型算法资源元数据 `com/vivo/aiaudiokit/voicetotext/offline/ais/a.java`（`AlgorithmRes`，字段 `algorithmName/algorithmResName/algorithmResVerName/algorithmResVerCode/curResVerName/curResVerCode/fileSize/sourceType/status/isModelSupport`）。
 
 ---
@@ -252,8 +252,8 @@ iHttp.request(a("/lasr/upload", reqMultiBody, this.f13098d), new C0171b());
 ### 5.4 初始化（CERTAIN）
 `AppFeature.h()`（`Application.onCreate` 触发）用 `com.vivo.aiaudiokit.download.b.W().g0(ctx, map)` 初始化离线模型下载 SDK，map：
 ```java
-map.put("appId", "8735273056");
-map.put("appKey", "NIhyMZRWZUGdDnrW");
+map.put("appId", "<APP_ID>");
+map.put("appKey", "<APP_KEY>");
 map.put("businessName", "recorder");
 map.put("vivoToken", q1.b.d().i());
 ```
@@ -278,7 +278,7 @@ map.put("vivoToken", q1.b.d().i());
 - 上传表单字段名 `file`，`Content-Type` = `MultipartBody.FORM`，`MultiRequestBody` 流式写出。
 - 分片 `blockSize=5MB`，`/lasr/create → /lasr/upload → /lasr/run → /lasr/progress → /lasr/result` 时序。
 - 结果模型 `RecognizeItem`/`LasrResultEntity`/`LasrSqlEntity` 字段。
-- 设置键 `offline_convert_switch_state_key` 等；appId/appKey 两套（8735273056 / 96yw39m52niisyhg）。
+- 设置键 `offline_convert_switch_state_key` 等；appId/appKey 两套（主路径 / 折叠屏）。
 - livedatabus 事件名 `detail_start_convert`、`details_mark_covert_change` 等。
 
 **INFERRED（依据命名与调用链合理推断）**

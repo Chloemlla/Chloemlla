@@ -14,3 +14,18 @@ package-lock.json.bak
 .DS_Store
 Thumbs.db
 *.log
+
+# 脚本运行期状态 / 本地凭据（永不入库）
+**/.quark-cookie
+**/.wanweiedu-cookie
+**/.gemini-cookie
+**/.gemini-*.json
+**/*.cookie
+**/.quark-*.json
+**/.wanweiedu*.json
+**/.bili-download.json
+**/.bili-failed.txt
+scripts/**/manifest.json
+scripts/**/ledger.json
+scripts/**/failures.json
+scripts/md2docx/md2docx.config.json

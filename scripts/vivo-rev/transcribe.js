@@ -14,7 +14,12 @@
  * 用法：
  *   node transcribe.js "<音频文件或目录路径>"   # 默认只输出 .txt
  *   node transcribe.js --srt "<路径>"            # 额外输出 .srt 字幕
- *   环境变量可覆盖：VIVO_TOKEN / VIVO_OPENID / VAID / DID / LANG / SCENE / LASR_SERVER_URL / SAVE_SRT
+ *   ## 必填凭据（不入库）
+ *   APP_ID / APP_KEY —— vivo 录音机客户端凭据，来源见 docs/section-auth-signing.md。
+ *   仓库里不保存明文，运行时通过环境变量传入，例如：
+ *     APP_ID=<appid> APP_KEY=<appkey> node transcribe.js "<音频路径>"
+ *
+ *   其余环境变量：VIVO_TOKEN / VIVO_OPENID / VAID / DID / LANG / SCENE / LASR_SERVER_URL / SAVE_SRT
  *                    CONCURRENCY（同时转写几个文件）/ UPLOAD_CONCURRENCY（单文件并发上传几片，默认 1=串行）
  */
 'use strict';
@@ -30,8 +35,9 @@ const readline = require('readline');
 // 配置（对应反编译出的硬编码与 SDK 默认值）
 // ---------------------------------------------------------------------------
 const CONFIG = {
-  appId: process.env.APP_ID || '8735273056',
-  appKey: process.env.APP_KEY || 'NIhyMZRWZUGdDnrW',
+  // vivo 录音机客户端凭据：来自 APK 资源（见 docs/section-auth-signing.md），不入库。
+  appId: process.env.APP_ID || '',
+  appKey: process.env.APP_KEY || '',
   serverUrl: process.env.LASR_SERVER_URL || 'https://asr-v2.vivo.com.cn',
   engineType: 'fileasrrecorder',
   packageName: 'com.android.bbksoundrecorder',
@@ -74,6 +80,15 @@ const CONFIG = {
   // 单个分片的上传重试次数（指数退避），用于吞掉 10105 这类上游瞬时失败
   uploadRetries: Math.max(0, Math.min(10, parseInt(process.env.UPLOAD_RETRIES || '4', 10) || 4)),
 };
+
+if (!CONFIG.appId || !CONFIG.appKey) {
+  console.error([
+    '缺少 vivo 应用凭据（APP_ID / APP_KEY），仓库里不保存明文。',
+    '凭据来源见 scripts/vivo-rev/docs/section-auth-signing.md（从 APK 资源中读取）。',
+    '运行时传入，例如：APP_ID=<appid> APP_KEY=<appkey> node transcribe.js "<音频路径>"',
+  ].join('\n'));
+  process.exit(2);
+}
 
 const VERBOSE = process.env.VERBOSE === '1';
 
@@ -307,7 +322,8 @@ const AUDIO_EXTS = new Set([
   '.m4a', '.mp3', '.wav', '.aac', '.amr', '.flac', '.mp4',
   '.ogg', '.opus', '.m4b', '.3gp', '.wma', '.mka', '.ape', '.caf',
 ]);
-const DEFAULT_PATH = 'D:\\Downloads\\古代文化常识（六）骇人的刑罚【学过石油的语文老师】 [BV1ek4y1r7Da_p1].m4a';
+// 交互模式全程回车时不再落到某个写死的本地文件，直接提示重新输入。
+const DEFAULT_PATH = '';
 
 function isAudioFile(p) {
   return AUDIO_EXTS.has(path.extname(p).toLowerCase());
@@ -383,7 +399,8 @@ async function resolveInputs() {
       if (!ans) break;
       for (const tok of tokenizePaths(ans)) add(tok);
     }
-    if (files.length === 0) add(DEFAULT_PATH);
+    if (files.length === 0 && DEFAULT_PATH) add(DEFAULT_PATH);
+    if (files.length === 0) { console.error('没有收到任何音频路径。'); process.exit(2); }
   }
   return files;
 }

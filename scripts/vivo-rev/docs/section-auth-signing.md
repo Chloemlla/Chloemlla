@@ -28,8 +28,8 @@
 
 在录音机 App 中的实际使用（CERTAIN，来自 `j1/a.java`、`db/b.java`、`l7/n0.java`、`v0/t.java`）：
 
-- **非折叠屏设备（主流路径）**：`appid=8735273056`, `appkey=NIhyMZRWZUGdDnrW`, `key_new_authentication_enable=true`，engine `fileasrrecorder` / `longasrlisten`，服务地址 `https://asr-v2.vivo.com.cn`。
-- **折叠屏设备**：`appid=96yw39m52niisyhg`, `appkey=xkkz9f7u4xg6z35eec3k3hn62qwf4uw3`, `key_new_authentication_enable=false`，engine `fileasrrole`，服务地址 `https://aispeech.vivo.com.cn`（走旧版 `nonce_str`+`sign`）。
+- **非折叠屏设备（主流路径）**：`appid=<APP_ID>`, `appkey=<APP_KEY>`（明文不入库，运行时用 `APP_ID` / `APP_KEY` 传入）, `key_new_authentication_enable=true`，engine `fileasrrecorder` / `longasrlisten`，服务地址 `https://asr-v2.vivo.com.cn`。
+- **折叠屏设备**：`appid=<折叠屏 APP_ID>`, `appkey=<折叠屏 APP_KEY>`, `key_new_authentication_enable=false`，engine `fileasrrole`，服务地址 `https://aispeech.vivo.com.cn`（走旧版 `nonce_str`+`sign`）。
 
 ---
 
@@ -347,7 +347,7 @@ public static native long waveStringNet(Context context, String str);
 ### 8.1 新版 ASR WebSocket（`wss://asr-v2.vivo.com.cn/asr/v2`，GET）
 
 给定：
-- `appId = "8735273056"`, `appKey = "NIhyMZRWZUGdDnrW"`
+- `appId = "<APP_ID>"`, `appKey = "<APP_KEY>"`
 - `timestamp = "1697113916"`（秒）
 - `nonce = "AbCd1234"`（8 位）
 - 查询串（已 ASCII 排序 + 特殊字符过滤）：`android_version=13&brand=vivo&client_version=1.7.3.9&engineid=fileasrrecorder&model=...&net_type=1&package=com.android.bbksoundrecorder&product=...&rom=...&sdk_version=...&system_time=1697113916&system_version=...&user_id=<uuid>&user_info=1`
@@ -357,23 +357,23 @@ public static native long waveStringNet(Context context, String str);
 GET
 /asr/v2
 android_version=13&brand=vivo&client_version=1.7.3.9&engineid=fileasrrecorder&model=...&net_type=1&package=com.android.bbksoundrecorder&product=...&rom=...&sdk_version=...&system_time=1697113916&system_version=...&user_id=<uuid>&user_info=1
-8735273056
+<APP_ID>
 1697113916
-x-ai-gateway-app-id:8735273056
+x-ai-gateway-app-id:<APP_ID>
 x-ai-gateway-timestamp:1697113916
 x-ai-gateway-nonce:AbCd1234
 ```
 
-签名：`X-AI-GATEWAY-SIGNATURE = Base64_NO_WRAP( HMAC-SHA256( "NIhyMZRWZUGdDnrW", 上述原串 ) )`
+签名：`X-AI-GATEWAY-SIGNATURE = Base64_NO_WRAP( HMAC-SHA256( "<APP_KEY>", 上述原串 ) )`
 
 发送头：
 ```
-X-AI-GATEWAY-APP-ID: 8735273056
+X-AI-GATEWAY-APP-ID: <APP_ID>
 X-AI-GATEWAY-TIMESTAMP: 1697113916
 X-AI-GATEWAY-NONCE: AbCd1234
 X-AI-GATEWAY-SIGNED-HEADERS: x-ai-gateway-app-id;x-ai-gateway-timestamp;x-ai-gateway-nonce
 X-AI-GATEWAY-SIGNATURE: <Base64>
-appid: 8735273056
+appid: <APP_ID>
 vaid: <VAID>
 imei: <key_did>
 token: <vivoToken>
@@ -386,9 +386,9 @@ openid: <openid>
 
 URL 追加（毫秒时间戳）：
 ```
-...&nonce_str=<16位随机>&sign=<Sign.sign(["appid=96yw39m52niisyhg","nonce_str=...","package=...","system_time=<ms>","user_id=<uuid>"], "xkkz9f7u4xg6z35eec3k3hn62qwf4uw3")>
+...&nonce_str=<16位随机>&sign=<Sign.sign(["appid=<折叠屏 APP_ID>","nonce_str=...","package=...","system_time=<ms>","user_id=<uuid>"], "<折叠屏 APP_KEY>")>
 ```
-头：`appid: 96yw39m52niisyhg` + `vaid` / `imei` / `token` / `openid`。
+头：`appid: <折叠屏 APP_ID>` + `vaid` / `imei` / `token` / `openid`。
 
 ---
 
@@ -396,10 +396,10 @@ URL 追加（毫秒时间戳）：
 
 | 用途 | appId | appKey | 来源 |
 |---|---|---|---|
-| 主流（非折叠）转写/ASR/AI | `8735273056` | `NIhyMZRWZUGdDnrW` | `j1/a.java:314-315`, `v0/t.java:644-645`, `l7/n0.java:308-309`, `RecognizeService.java:509-510`, `AppFeature.java:314-315`, `w6/b.java:746` |
-| 折叠屏 `fileasrrole` | `96yw39m52niisyhg` | `xkkz9f7u4xg6z35eec3k3hn62qwf4uw3` | `j1/a.java:302-303`, `v0/t.java:632-633`, `RecognizeService.java:495-496` |
+| 主流（非折叠）转写/ASR/AI | `<APP_ID>` | `<APP_KEY>` | `j1/a.java:314-315`, `v0/t.java:644-645`, `l7/n0.java:308-309`, `RecognizeService.java:509-510`, `AppFeature.java:314-315`, `w6/b.java:746` |
+| 折叠屏 `fileasrrole` | `<折叠屏 APP_ID>` | `<折叠屏 APP_KEY>` | `j1/a.java:302-303`, `v0/t.java:632-633`, `RecognizeService.java:495-496` |
 
-另有配置对象 `ka/b.java`（通过 `ia.b.c().a()` 获取），`e()` 返回 appId、`f()` 返回 appKey、`d()` 返回 engineType，值来自 `v0/x.java` 中的 builder 链（`.j("8735273056").k("NIhyMZRWZUGdDnrW").i("longasrlisten").l("fileasrrecorder")` 等）。
+另有配置对象 `ka/b.java`（通过 `ia.b.c().a()` 获取），`e()` 返回 appId、`f()` 返回 appKey、`d()` 返回 engineType，值来自 `v0/x.java` 中的 builder 链（`.j("<APP_ID>").k("<APP_KEY>").i("longasrlisten").l("fileasrrecorder")` 等）。
 
 ---
 

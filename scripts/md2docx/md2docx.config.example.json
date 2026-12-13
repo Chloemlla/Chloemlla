@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "lastDir": "",
+  "out": "",
+  "outmode": "custom",
+  "force": false,
+  "conflict": "rename",
+  "recursive": true,
+  "reference": "",
+  "openAfter": "file",
+  "autoScan": false,
+  "format": true,
+  "recent": []
+}

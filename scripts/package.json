@@ -1,0 +1,6 @@
+{
+  "name": "chloemlla-scripts",
+  "private": true,
+  "type": "commonjs",
+  "description": "scripts/ 下的 .js 按 CommonJS 解释（仓库根 package.json 是 ESM）；.mjs 不受影响"
+}
